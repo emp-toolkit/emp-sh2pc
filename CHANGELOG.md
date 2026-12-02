@@ -13,6 +13,11 @@ metadata is numeric (see the README's version guidance).
   session root the id is zero. Transcripts change, so both parties must upgrade
   together. Requires emp-tool's channel session ids and emp-ot's default to
   them.
+- AND gates garble with emp-tool's `halfgates_garble(LA0, LB0, table, mitccrh)`,
+  which takes the 0-labels and reads Delta from the hash: the session installs
+  Delta in its MITCCRH (`set_delta`), and the gate context keeps no copy of it.
+  Requires an emp-tool with `MITCCRH::hash_pair`. The garbled tables do not
+  change.
 
 ## v1.0.0-alpha.2
 
