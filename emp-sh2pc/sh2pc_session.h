@@ -77,6 +77,7 @@ public:
             constant_[1] = constant_[1] ^ delta_;
             io_->send_block(tmp + 1, 1);
             mitccrh_.setS(tmp[1]);
+            mitccrh_.set_delta(delta_);   // halfgates_garble reads Delta from the hash
             ot_ = std::make_unique<OTExt>(ALICE, io_, /*malicious=*/false);
             bool db[128];
             const uint8_t* d = reinterpret_cast<const uint8_t*>(&delta_);
@@ -96,7 +97,7 @@ public:
         buf_  = std::make_unique<block[]>(batch_size_);
         buff_ = std::make_unique<bool[]>(batch_size_);
         refill_();
-        ctx_.bind_(party_, io_, delta_, constant_, &mitccrh_);
+        ctx_.bind_(party_, io_, constant_, &mitccrh_);
     }
     SH2PCSessionT(const SH2PCSessionT&) = delete;
     SH2PCSessionT& operator=(const SH2PCSessionT&) = delete;
