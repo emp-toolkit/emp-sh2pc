@@ -16,8 +16,10 @@ metadata is numeric (see the README's version guidance).
 - AND gates garble with emp-tool's `halfgates_garble(LA0, LB0, table, mitccrh)`,
   which takes the 0-labels and reads Delta from the hash: the session installs
   Delta in its MITCCRH (`set_delta`), and the gate context keeps no copy of it.
-  Requires an emp-tool with `MITCCRH::hash_pair`. The garbled tables do not
-  change.
+  For a given emp-tool, the tables are the bytes the four-label form gives.
+  Requires an emp-tool with `MITCCRH::hash_pair`; that emp-tool's MITCCRH
+  changes the half-gate hashes, so the garbled tables change and both parties
+  must upgrade together.
 
 ## v1.0.0-alpha.2
 
