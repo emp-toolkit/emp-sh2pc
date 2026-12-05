@@ -4,20 +4,11 @@
 
 <img src="https://raw.githubusercontent.com/emp-toolkit/emp-readme/master/art/logo-full.jpg" width=300px/>
 
-> **Which version do I want?**
->
-> - **Existing projects pinned to a published release: stay on `0.3.0`** —
->   branch [`v0.3.x`](https://github.com/emp-toolkit/emp-sh2pc/tree/v0.3.x).
->   Bug fixes and security patches will be backported to `v0.3.x`.
-> - **New projects: use `v1.0.0-alpha.2`** —
->   tag [`v1.0.0-alpha.2`](https://github.com/emp-toolkit/emp-sh2pc/releases/tag/v1.0.0-alpha.2),
->   the first alpha of the 1.0 line, numbered to match the emp-tool and emp-ot
->   `v1.0.0-alpha.2` it pairs with and requires. The API may change between
->   alpha tags and before the final `1.0.0`, so pin to a tag. CMake package
->   metadata is numeric `1.0.0` (`project(VERSION)` cannot carry a prerelease
->   suffix); the alpha status lives in the git tag.
-
-Header-only semi-honest 2PC built on top of [emp-tool](https://github.com/emp-toolkit/emp-tool) and [emp-ot](https://github.com/emp-toolkit/emp-ot): garbled-circuit evaluation (half-gates) for `Bit` / `Integer` / `Float` over a `NetIO` channel, with batched correlated OT (IKNP by default) for the evaluator's input wires.
+emp-sh2pc implements semi-honest two-party computation: two parties compute a
+function of their private inputs and learn only what it reveals, as long as
+both follow the protocol. The function runs as a garbled circuit
+(half-gates), with OT extension for the evaluator's inputs, over values
+written with emp-tool's circuit types. The library is header-only.
 
 ## Usage
 
@@ -41,16 +32,17 @@ auto c = a + b;                            // eager half-gate over sess.ctx()
 uint32_t out = sess.reveal(c, PUBLIC).value();  // open the result to both parties
 ```
 
-`reveal` returns `std::optional<clear_t>`: the value on a party that learns it —
-every party for `PUBLIC`, the named recipient for `reveal(v, ALICE)` / `reveal(v, BOB)`,
-both parties (each its own secret-share) for `reveal(v, XOR)` — and `std::nullopt`
-on a party that does not. The session names no value family — circuit values are
-emp-tool's context-bound types (`UInt_T<Ctx,N>`, `Int_T<Ctx,N>`, `Float_T<Ctx,W>`,
-`BitVec_T<Ctx,N>`, `Bit_T<Ctx>`), and `input`/`reveal` are generic over any `WireValue`.
-Public constants use `UInt32::constant(sess.ctx(), 1)`. A reusable circuit is
-compiled once with the emp-tool frontend and replayed over the session's context with
-`frontend::run(sess.ctx(), circuit, args...)`. There is no global backend — the
-session is explicit.
+- `reveal` returns `std::optional<clear_t>`: the value on a party that learns
+  it, and `std::nullopt` on a party that does not. Every party learns a `PUBLIC` reveal,
+  only the named party a `reveal(v, ALICE)` or `reveal(v, BOB)`, and each party
+  its own secret share for `reveal(v, XOR)`.
+- Circuit values are emp-tool's context-bound types (`UInt_T<Ctx,N>`,
+  `Int_T<Ctx,N>`, `Float_T<Ctx,W>`, `BitVec_T<Ctx,N>`, `Bit_T<Ctx>`), and
+  `input` / `reveal` take any `WireValue`. Public constants use
+  `UInt32::constant(sess.ctx(), 1)`.
+- A reusable circuit is compiled once with emp-tool's frontend and replayed
+  over the session's context with `frontend::run(sess.ctx(), circuit, args...)`.
+- There is no global backend: the session is explicit.
 
 ### Choosing the OT extension
 
@@ -70,8 +62,9 @@ session uses.
 
 ## Requirements
 
-- CMake ≥ 3.21
+- CMake ≥ 3.21 (emp-tool needs ≥ 3.25)
 - A C++20 compiler (Clang ≥ 14, GCC ≥ 10, AppleClang 14+)
+- OpenSSL ≥ 3.0
 - [emp-tool](https://github.com/emp-toolkit/emp-tool) ≥ 1.0
 - [emp-ot](https://github.com/emp-toolkit/emp-ot) ≥ 1.0
 - pthreads
@@ -153,6 +146,13 @@ INTERFACE target, which transitively brings in
 find_package(emp-sh2pc 1.0 REQUIRED)
 target_link_libraries(my-app PRIVATE emp-sh2pc::emp-sh2pc)
 ```
+
+## Security
+
+emp-sh2pc is secure against semi-honest parties only: a party that deviates
+from the protocol can break privacy or correctness, so do not use it where
+either party may cheat. It is research software, with no independent security
+audit and no systematic constant-time guarantee.
 
 ## Question
 Please send email to wangxiao@cs.northwestern.edu
